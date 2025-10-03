@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Discrete Math - Interactive Graph</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f9fafb; text-align: center; }
+    h2 { color: #2563eb; }
+    canvas { background: #ffffff; border-radius: 10px; margin-top: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+    #activityMsg { margin-top:16px; font-weight:bold; color:#2563eb; }
+    .btn { padding: 10px 16px; margin: 8px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    .btn-blue { background: #2563eb; color: white; }
+    .btn-green { background: #16a34a; color: white; }
+    .btn-purple { background: #9333ea; color: white; }
+    table { border-collapse: collapse; margin: 20px auto; }
+    td, th { border: 1px solid #2563eb; padding: 6px 12px; text-align: center; }
+    th { background: #e0f2fe; }
+  </style>
+</head>
+<body>
+  <h2>Simple Graph in Discrete Mathematics 🟢</h2>
+  <canvas id="graphCanvas" width="450" height="350"></canvas>
+  <p id="activityMsg"></p>
+
+  <!-- Activity Buttons -->
+  <div>
+    <button class="btn btn-blue" onclick="showAdjacencyMatrix()">Show Adjacency Matrix</button>
+    <button class="btn btn-green" onclick="highlightPath(0,3)">Highlight Path A → D</button>
+    <button class="btn btn-purple" onclick="resetGraph()">Reset Graph</button>
+  </div>
+
+  <!-- Area for matrix output -->
+  <div id="matrixOutput"></div>
+
+  <script>
+    // Define nodes
+    const nodes = [
+      { x: 100, y: 80,  label: "A" },
+      { x: 350, y: 80,  label: "B" },
+      { x: 100, y: 250, label: "C" },
+      { x: 350, y: 250, label: "D" },
+      { x: 225, y: 165, label: "E" }
+    ];
+
+    // Define edges
+    const edges = [
+      [0, 1], [0, 2], [1, 3], [2, 3],
+      [0, 4], [1, 4], [2, 4], [3, 4]
+    ];
+
+    const canvas = document.getElementById('graphCanvas');
+    const ctx = canvas.getContext('2d');
+    let selectedNode = null;
+    let neighborNodes = [];
+    let highlightedEdges = [];
+
+    function drawGraph() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw edges
+      edges.forEach(([i, j]) => {
+        ctx.beginPath();
+        ctx.moveTo(nodes[i].x, nodes[i].y);
+        ctx.lineTo(nodes[j].x, nodes[j].y);
+        ctx.strokeStyle = highlightedEdges.some(
+          e => (e[0] === i && e[1] === j) || (e[0] === j && e[1] === i)
+        ) ? "#f97316" : "#6366f1"; // orange if highlighted
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      });
+
+      // Draw nodes
+      nodes.forEach((node, idx) => {
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, 22, 0, 2 * Math.PI);
+        if (selectedNode === idx) {
+          ctx.fillStyle = "#34d399"; // green for selected
+        } else if (neighborNodes.includes(idx)) {
+          ctx.fillStyle = "#60a5fa"; // blue for neighbors
+        } else {
+          ctx.fillStyle = "#facc15"; // yellow for normal
+        }
+        ctx.fill();
+        ctx.strokeStyle = "#2563eb";
+        ctx.stroke();
+
+        ctx.fillStyle = "#22223b";
+        ctx.font = "bold 18px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(node.label, node.x, node.y);
+      });
+    }
+
+    // Get neighbors
+    function getNeighbors(nodeIndex) {
+      const neighbors = [];
+      edges.forEach(([i, j]) => {
+        if (i === nodeIndex) neighbors.push(j);
+        if (j === nodeIndex) neighbors.push(i);
+      });
+      return neighbors;
+    }
+
+    // Show adjacency matrix
+    function showAdjacencyMatrix() {
+      const size = nodes.length;
+      const matrix = Array.from({ length: size }, () => Array(size).fill(0));
+
+      edges.forEach(([i, j]) => {
+        matrix[i][j] = 1;
+        matrix[j][i] = 1; // undirected
+      });
+
+      let table = "<table><tr><th></th>";
+      nodes.forEach(n => { table += `<th>${n.label}</th>`; });
+      table += "</tr>";
+
+      matrix.forEach((row, i) => {
+        table += `<tr><th>${nodes[i].label}</th>`;
+        row.forEach(val => {
+          table += `<td>${val}</td>`;
+        });
+        table += "</tr>";
+      });
+      table += "</table>";
+
+      document.getElementById('matrixOutput').innerHTML = table;
+    }
+
+    // Highlight path between two nodes (example: A → D)
+    function highlightPath(start, end) {
+      highlightedEdges = [];
+
+      // BFS to find a path
+      const queue = [[start]];
+      const visited = new Set();
+
+      while (queue.length > 0) {
+        const path = queue.shift();
+        const node = path[path.length - 1];
+
+        if (node === end) {
+          // Build highlighted edges from path
+          for (let i = 0; i < path.length - 1; i++) {
+            highlightedEdges.push([path[i], path[i+1]]);
+          }
+          document.getElementById('activityMsg').textContent =
+            `Highlighted path: ${path.map(i => nodes[i].label).join(" → ")}`;
+          drawGraph();
+          return;
+        }
+
+        if (!visited.has(node)) {
+          visited.add(node);
+          getNeighbors(node).forEach(nei => {
+            if (!visited.has(nei)) {
+              queue.push([...path, nei]);
+            }
+          });
+        }
+      }
+      document.getElementById('activityMsg').textContent = "No path found!";
+    }
+
+    // Reset
+    function resetGraph() {
+      selectedNode = null;
+      neighborNodes = [];
+      highlightedEdges = [];
+      document.getElementById('activityMsg').textContent = "";
+      document.getElementById('matrixOutput').innerHTML = "";
+      drawGraph();
+    }
+
+    // Handle node click
+    canvas.addEventListener('click', function(e) {
+      const rect = canvas.getBoundingClientRect();
+      const mouseX = e.clientX - rect.left;
+      const mouseY = e.clientY - rect.top;
+      let found = false;
+
+      nodes.forEach((node, idx) => {
+        const dx = node.x - mouseX;
+        const dy = node.y - mouseY;
+        if (dx * dx + dy * dy <= 22 * 22) {
+          selectedNode = idx;
+          neighborNodes = getNeighbors(idx);
+          const degree = neighborNodes.length;
+          document.getElementById('activityMsg').textContent =
+            `Node "${node.label}" | Degree: ${degree} | Neighbors: { ${neighborNodes.map(i => nodes[i].label).join(", ")} }`;
+          found = true;
+        }
+      });
+
+      if (!found) {
+        selectedNode = null;
+        neighborNodes = [];
+        document.getElementById('activityMsg').textContent = "";
+      }
+      drawGraph();
+    });
+
+    // Initial draw
+    drawGraph();
+    
+  </script>
+</body>
+</html>

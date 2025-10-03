@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DiscreteMathHub - Sets</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50">
+
+  <!-- Navbar using Bootstrap -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="#">DiscreteMathHub</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link active" href="#">Sets</a></li>
+          <li class="nav-item"><a class="nav-link" href="#">Relations</a></li>
+          <li class="nav-item"><a class="nav-link" href="#">Functions</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="container mx-auto mt-8">
+    <div class="bg-white p-6 rounded-lg shadow-md">
+      <h1 class="text-3xl font-bold mb-4 text-blue-700">Sets in Discrete Mathematics</h1>
+      <p class="text-gray-700 mb-4">
+        A <span class="font-semibold">set</span> is a collection of distinct objects, considered as an object in its own right. 
+        Example: <span class="bg-blue-100 p-1 rounded">A = {1, 2, 3, 4}</span>.
+      </p>
+      <ul class="list-disc list-inside mb-4 text-gray-800">
+        <li>Notation: <span class="bg-gray-200 px-2 rounded">A = {a, b, c}</span></li>
+        <li>Empty set: <span class="bg-gray-200 px-2 rounded">&empty; or {}</span></li>
+        <li>Subset: <span class="bg-gray-200 px-2 rounded">A ⊆ B</span></li>
+        <li>Union: <span class="bg-gray-200 px-2 rounded">A ∪ B</span></li>
+        <li>Intersection: <span class="bg-gray-200 px-2 rounded">A ∩ B</span></li>
+      </ul>
+    </div>
+
+    <!-- Set Operation Activity Section -->
+    <div class="bg-white p-6 rounded-lg shadow-md mt-6">
+      <h2 class="text-2xl font-bold text-green-700 mb-3">Set Operation Activity ✨</h2>
+      <p class="text-gray-700 mb-4">Enter two sets below and try out Union, Intersection, and Subset operations:</p>
+
+      <label for="setA" class="form-label text-lg text-blue-700">Enter Set A:</label>
+      <input type="text" id="setA" class="form-control w-1/2 mb-2" placeholder="e.g., 1, 2, 3" />
+
+      <label for="setB" class="form-label text-lg text-blue-700">Enter Set B:</label>
+      <input type="text" id="setB" class="form-control w-1/2 mb-3" placeholder="e.g., 2, 3, 4" />
+
+      <label class="form-label text-blue-700">Choose Operation:</label>
+      <div class="flex gap-2 mb-3">
+        <button onclick="setOperation('union')" class="btn btn-primary">Union</button>
+        <button onclick="setOperation('intersection')" class="btn btn-success">Intersection</button>
+        <button onclick="setOperation('subset')" class="btn btn-warning">Is A ⊆ B?</button>
+      </div>
+      <p id="operationResult" class="mt-3 text-green-600 font-semibold"></p>
+    </div>
+
+    <!-- Quiz Start Button -->
+    <div class="bg-white p-6 rounded-lg shadow-md mt-6 text-center">
+      <h2 class="text-2xl font-bold text-purple-700 mb-3">Test Your Knowledge 🎯</h2>
+      <p class="text-gray-700 mb-3">Click the button below to start a short quiz on Sets.</p>
+      <button class="btn btn-info px-4 py-2" onclick="startQuiz()">Start Quiz</button>
+    </div>
+
+    <!-- Practice Quiz Section (Initially hidden) -->
+    <div id="quizSection" class="bg-white p-4 rounded shadow mt-6 hidden">
+      <h2 class="text-2xl font-bold text-purple-700 mb-3">Practice Quiz 🎯</h2>
+      <p id="quizQuestion" class="mb-2"></p>
+      <form id="quizForm">
+        <div id="quizOptions"></div>
+        <button type="button" onclick="submitQuizAnswer()" class="btn btn-info mt-3">Submit</button>
+      </form>
+      <p id="quizFeedback" class="mt-2 font-semibold"></p>
+      <button id="nextQuizBtn" class="btn btn-success mt-3 hidden" onclick="nextQuizQuestion()">Next</button>
+      <p id="quizScore" class="mt-4 text-blue-700 font-bold"></p>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Set Operations Logic
+    function parseSet(input) {
+      return new Set(
+        input
+          .split(',')
+          .map(x => x.trim())
+          .filter(x => x !== '')
+      );
+    }
+
+    function setOperation(type) {
+      const setA = parseSet(document.getElementById('setA').value);
+      const setB = parseSet(document.getElementById('setB').value);
+      let result = '';
+
+      if (type === 'union') {
+        const union = new Set([...setA, ...setB]);
+        result = `A ∪ B = { ${Array.from(union).join(', ')} }`;
+      } else if (type === 'intersection') {
+        const intersection = new Set([...setA].filter(x => setB.has(x)));
+        result = `A ∩ B = { ${Array.from(intersection).join(', ')} }`;
+      } else if (type === 'subset') {
+        const isSubset = [...setA].every(x => setB.has(x));
+        result = isSubset ? 'A is a subset of B (A ⊆ B)' : 'A is NOT a subset of B';
+      }
+
+      document.getElementById('operationResult').innerText = result;
+    }
+
+    // Quiz Logic
+    const quizQuestions = [
+      { question: "Which of the following is a subset of A = {1, 2, 3}?", options: ["{1, 2}", "{4}", "{1, 2, 3, 4}"], answer: 0 },
+      { question: "What is the union of {1, 2} and {2, 3}?", options: ["{1, 2, 3}", "{2}", "{1, 3}"], answer: 0 },
+      { question: "The intersection of {a, b, c} and {b, c, d} is?", options: ["{a, d}", "{b, c}", "{a, b, c, d}"], answer: 1 },
+      { question: "What is the cardinality of the set {5, 6, 7, 8}?", options: ["3", "4", "5"], answer: 1 },
+      { question: "Which set is empty?", options: ["{0}", "{ }", "{1}"], answer: 1 },
+      { question: "If B = {2, 4, 6}, which is a subset of B?", options: ["{2, 6}", "{1, 2}", "{4, 5}"], answer: 0 },
+      { question: "A ∪ ∅ equals?", options: ["A", "∅", "{A, ∅}"], answer: 0 },
+      { question: "A ∩ ∅ equals?", options: ["A", "∅", "{∅}"], answer: 1 },
+      { question: "Which is a proper subset of {1, 2, 3}?", options: ["{1, 2, 3}", "{1, 2}", "{1, 2, 3, 4}"], answer: 1 }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    function startQuiz() {
+      document.getElementById('quizSection').classList.remove('hidden');
+      currentQuestionIndex = 0;
+      score = 0;
+      document.getElementById('quizScore').innerText = "";
+      loadQuizQuestion();
+      // Scroll smoothly to quiz
+      document.getElementById('quizSection').scrollIntoView({ behavior: "smooth" });
+    }
+
+    function loadQuizQuestion() {
+      const questionData = quizQuestions[currentQuestionIndex];
+      document.getElementById('quizQuestion').innerText = questionData.question;
+
+      const optionsDiv = document.getElementById('quizOptions');
+      optionsDiv.innerHTML = '';
+
+      questionData.options.forEach((option, index) => {
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = 'quizOption';
+        radio.value = index;
+        radio.id = `option${index}`;
+
+        const label = document.createElement('label');
+        label.setAttribute('for', `option${index}`);
+        label.classList.add('ms-2', 'me-3');
+        label.innerText = option;
+
+        const div = document.createElement('div');
+        div.appendChild(radio);
+        div.appendChild(label);
+
+        optionsDiv.appendChild(div);
+      });
+
+      document.getElementById('quizFeedback').innerText = '';
+      document.getElementById('nextQuizBtn').classList.add('hidden');
+    }
+
+    function submitQuizAnswer() {
+      const selected = document.querySelector('input[name="quizOption"]:checked');
+      if (!selected) {
+        document.getElementById('quizFeedback').innerText = "⚠️ Please select an answer!";
+        document.getElementById('quizFeedback').classList.add('text-red-600');
+        return;
+      }
+
+      const answer = parseInt(selected.value);
+      const questionData = quizQuestions[currentQuestionIndex];
+
+      if (answer === questionData.answer) {
+        document.getElementById('quizFeedback').innerText = "✅ Correct!";
+        document.getElementById('quizFeedback').classList.add('text-green-600');
+        document.getElementById('quizFeedback').classList.remove('text-red-600');
+        score++;
+      } else {
+        document.getElementById('quizFeedback').innerText = "❌ Wrong. Try again!";
+        document.getElementById('quizFeedback').classList.add('text-red-600');
+        document.getElementById('quizFeedback').classList.remove('text-green-600');
+      }
+
+      document.getElementById('nextQuizBtn').classList.remove('hidden');
+    }
+
+    function nextQuizQuestion() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < quizQuestions.length) {
+        loadQuizQuestion();
+      } else {
+        document.getElementById('quizQuestion').innerText = "🎉 Quiz Completed!";
+        document.getElementById('quizOptions').innerHTML = '';
+        document.getElementById('quizFeedback').innerText = '';
+        document.getElementById('nextQuizBtn').classList.add('hidden');
+        document.getElementById('quizScore').innerText = `Your Score: ${score}/${quizQuestions.length}`;
+      }
+    }
+  </script>
+</body>
+</html>
